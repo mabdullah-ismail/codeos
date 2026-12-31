@@ -4,6 +4,8 @@
 
 CodeOS is a small Linux system that boots from a USB stick. You write a C++ program, compile it with g++, and run it in a sandbox, so a program that loops forever or eats all the memory is stopped instead of freezing the computer.
 
+**[Visit the website](https://mabdullah-ismail.github.io/codeos/)** to try the six tests in your browser and see the slides.
+
 It is a university Operating Systems Lab project. The sandbox, `codeos-run`, is about 360 lines of C++ that use Linux system calls directly.
 
 ![Recording of the app: a program that loops forever is compiled, run and stopped by the CPU limit, then all six tests are contained](docs/images/demo.gif)
@@ -140,8 +142,8 @@ CodeOS also boots from a USB stick on an HP EliteBook 840 G5. All six tests were
 
 ## Limits of this project
 
-- The numbers come from a virtual machine, not from real hardware.
-- They were measured on 25 December 2026, before `codeos-run` got its `--input` option.
+- The 60 measured runs were made in a virtual machine on our laptop. CodeOS also contained all six tests when started directly on that laptop from the USB, but we did not record times there.
+- The runs were measured on 25 December 2026, before `codeos-run` got its `--input` option.
 - The memory and CPU limits apply to each process, not to the whole program.
 - A sandboxed program can still fill the data partition while it runs. The app deletes files left by earlier programs before each compile, so save anything you want to keep as a source file.
 - Input for `cin` must be typed before the program runs.
