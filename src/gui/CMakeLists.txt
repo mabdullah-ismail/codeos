@@ -1,0 +1,8 @@
+cmake_minimum_required(VERSION 3.16)
+project(codeos-gui CXX)
+set(CMAKE_CXX_STANDARD 17)
+find_package(Qt6 REQUIRED COMPONENTS Widgets)
+add_executable(codeos-gui codeos-gui.cpp)
+target_compile_options(codeos-gui PRIVATE -Wall -Wextra)
+target_link_libraries(codeos-gui Qt6::Widgets)
+install(TARGETS codeos-gui DESTINATION bin)
