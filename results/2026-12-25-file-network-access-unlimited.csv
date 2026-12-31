@@ -1,0 +1,6 @@
+run,outcome,wall_s,cpu_s,peak_kb,voluntary_switches,involuntary_switches,output_bytes,processes,vm_usable
+1,EXITED with code 1,0.032,0.006,588,14,0,43,68,yes
+2,EXITED with code 1,0.032,0.006,592,14,1,43,66,yes
+3,EXITED with code 1,0.031,0.006,584,14,0,43,67,yes
+4,EXITED with code 1,0.041,0.006,640,14,1,43,67,yes
+5,EXITED with code 1,0.040,0.006,592,14,0,43,67,yes
