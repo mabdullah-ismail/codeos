@@ -1,0 +1,12 @@
+#!/bin/sh
+# Mount the writable data partition. Runs after udev, which creates by-label.
+case "$1" in
+start)
+	mkdir -p /data
+	udevadm settle
+	mount -o nosuid,nodev /dev/disk/by-label/codeos-data /data && echo "Mounted /data"
+	;;
+stop)
+	umount /data
+	;;
+esac
