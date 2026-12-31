@@ -132,7 +132,7 @@ scripts/run-comparison.sh
 
 ### On a real laptop
 
-CodeOS also boots from a USB stick on an HP EliteBook 840 G5. All six tests were contained there with an earlier version of the app. With the version of 26 December, a program was edited and exported on the laptop, and the exported file was then opened in Ubuntu. The final version, with the fixes in [docs/bugs-found.md](docs/bugs-found.md), was started from the same USB stick in a virtual machine, where all six tests were contained.
+CodeOS also boots from a USB stick on an HP EliteBook 840 G5. All six tests were contained there with an earlier version of the app. With the version of 26 December, a program was edited and exported on the laptop, and the exported file was then opened in Ubuntu. The final version, with the fixes in [docs/bugs-found.md](docs/bugs-found.md), was started from the same USB stick on this laptop on 31 December 2026, and all six tests were contained there too.
 
 ![Photo of CodeOS on the laptop screen, running a program that reads a number and a name](docs/images/real-laptop.jpg)
 
