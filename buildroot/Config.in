@@ -1,0 +1,2 @@
+source "$BR2_EXTERNAL_CODEOS_PATH/package/codeos-run/Config.in"
+source "$BR2_EXTERNAL_CODEOS_PATH/package/codeos-gui/Config.in"
