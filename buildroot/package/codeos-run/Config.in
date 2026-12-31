@@ -1,0 +1,4 @@
+config BR2_PACKAGE_CODEOS_RUN
+	bool "codeos-run"
+	help
+	  Runs a program with resource limits and reports its usage.
