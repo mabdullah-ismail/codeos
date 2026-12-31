@@ -1,0 +1,11 @@
+date: 2026-12-25 23:19:33
+git commit: 7e971d0
+image sha256: 43ba39be9cf5dca7548002566c3c57bf97c25083a5c35620c862576c4bf0efde
+kernel: 6.12.47
+compiler: g++ (Debian 14.2.0-19) 14.2.0
+VM CPUs: 2, RAM: 1986 MB
+host: Intel(R) Core(TM) i5-8350U CPU @ 1.70GHz, QEMU emulator version 10.2.1 (Debian 1:10.2.1+ds-1ubuntu3.4)
+VM settings: qemu-system-x86_64 -enable-kvm -cpu host -smp 2 -m 2G, new VM for every run
+limited: codeos-run --cpu 2 --wall 5 --mem 256 --procs 32 --output 64
+unlimited: codeos-run --no-limits --no-jail
+runs per test and mode: 5, cut-off: 30 s
