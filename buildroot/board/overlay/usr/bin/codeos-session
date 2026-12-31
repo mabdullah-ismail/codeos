@@ -1,0 +1,10 @@
+#!/bin/sh
+# Started by init on the console: the CodeOS app, then a text login.
+# The login also appears if the app fails to start, so there is always a way in.
+# After logging out, init runs this again and the app comes back.
+if ! grep -qE 'codeos\.text|console=ttyS0' /proc/cmdline; then
+	export QT_QPA_PLATFORM=linuxfb QT_FONT_DPI=96
+	codeos-gui > /var/log/codeos-gui.log 2>&1
+	clear
+fi
+exec /sbin/getty -L console 0 linux
