@@ -1,0 +1,5 @@
+config BR2_PACKAGE_CODEOS_GUI
+	bool "codeos-gui"
+	depends on BR2_PACKAGE_QT6BASE_WIDGETS
+	help
+	  The full-screen CodeOS app: editor, compile, run and tests.
