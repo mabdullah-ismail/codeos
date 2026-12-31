@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CodeOS: run bad C++ safely, from a USB stick</title>
+<meta name="description" content="CodeOS is a small Linux system that starts from a USB stick, compiles C++ and runs it in a sandbox. Try the six tests in your browser.">
+<meta property="og:title" content="CodeOS">
+<meta property="og:description" content="A small Linux system that starts from a USB stick, compiles C++ and runs it in a sandbox.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://mabdullah-ismail.github.io/codeos/">
+<meta property="og:image" content="https://mabdullah-ismail.github.io/codeos/assets/social-preview.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%2312182b' d='M2 2h14v14H2z'/%3E%3Cpath fill='%2312182b' d='M0 0h14v14H0z'/%3E%3Cpath fill='%23ff8a3c' d='M1 5h12v8H1z'/%3E%3Cpath fill='%231c3fd7' d='M1 1h12v3H1z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="bar">
+  <a class="brand" href="#top">CodeOS</a>
+  <nav aria-label="Main">
+    <a href="#inside">Inside</a>
+    <a href="#results">Results</a>
+    <a href="#laptop">Real laptop</a>
+    <a href="#slides">Slides</a>
+    <a href="#team">Team</a>
+  </nav>
+  <a class="run" href="#get">Get CodeOS</a>
+  <span class="gap"></span>
+  <a class="right" href="https://github.com/mabdullah-ismail/codeos">GitHub</a>
+  <button class="right power" id="power" type="button">Power off</button>
+</header>
+
+<main id="main">
+<section class="hero" id="top">
+  <h1 aria-label="CodeOS"><svg id="wordmark" aria-hidden="true"></svg></h1>
+  <div class="pitch">
+    <p class="lead">Start a PC from a USB stick, write C++, and run it in a sandbox that stops it before it freezes the computer.</p>
+    <p class="actions"><a class="btn primary" href="#get">Get CodeOS</a><a class="btn" href="https://github.com/mabdullah-ismail/codeos">Read the code</a></p>
+  </div>
+</section>
+
+<section class="demo" aria-labelledby="demo-h">
+  <div class="demo-head">
+    <h2 id="demo-h">Go on, run a fork bomb</h2>
+    <p>Pick a program, press Run, then switch the sandbox off and run it again.</p>
+  </div>
+
+  <div class="app">
+    <div class="win files">
+      <h3 class="cap">Files</h3>
+      <div class="list" id="files" role="group" aria-label="Test programs"></div>
+    </div>
+
+    <div class="win editor">
+      <h3 class="cap active">Editor</h3>
+      <pre id="code" tabindex="0" aria-label="Source code"></pre>
+      <div class="status" id="status"></div>
+    </div>
+
+    <div class="win controls">
+      <button class="btn primary" id="run" type="button">Run</button>
+      <div class="switch" role="group" aria-label="Sandbox">
+        <span>Sandbox</span>
+        <button type="button" id="on" aria-pressed="true">On</button><button type="button" id="off" aria-pressed="false">Off</button>
+      </div>
+    </div>
+
+    <div class="win limits">
+      <h3 class="cap">Limits, and live usage</h3>
+      <div class="meters" id="meters"></div>
+    </div>
+
+    <div class="win result">
+      <h3 class="cap">Result</h3>
+      <div class="card idle" id="card" aria-live="polite"><strong>Ready</strong><span>Press Run to start the program.</span></div>
+    </div>
+
+    <div class="win output">
+      <h3 class="cap">Output</h3>
+      <pre class="term" id="out" tabindex="0" aria-label="Program output"></pre>
+    </div>
+  </div>
+  <p class="note">This page replays our measurements; it does not run C++. The final numbers are medians of five real runs in a virtual machine, and the lines in between are drawn by the page. The real app always keeps the sandbox on.</p>
+</section>
+
+<section id="inside" aria-labelledby="inside-h">
+  <h2 id="inside-h">What is on the stick</h2>
+  <p class="intro">Buildroot makes a very small Linux system, but it cannot put a compiler on it. So g++ lives in a separate Debian folder, the jail, and your programs are compiled and run inside it.</p>
+
+  <div class="stick" role="img" aria-label="The USB stick has four partitions: boot, 32 MB; root, 300 MB; data, 2 GB; export, 128 MB.">
+    <div class="plug"><i></i><i></i></div>
+    <div class="parts">
+      <div><b>boot</b><span>32 MB</span><p>GRUB, the boot menu</p></div>
+      <div><b>root</b><span>300 MB</span><p>Linux, the app and <code>codeos-run</code></p></div>
+      <div class="big"><b>data</b><span>2 GB</span><p>The jail: Debian with g++, and your programs</p></div>
+      <div><b>export</b><span>128 MB</span><p>Your files, readable on any computer</p></div>
+    </div>
+  </div>
+
+  <div class="split">
+    <div>
+      <h3>What happens when you press Run</h3>
+      <ol class="chain">
+        <li><b>The app</b> compiles your file with g++ in the jail, then starts <code>codeos-run</code>.</li>
+        <li><b>codeos-run</b> stays outside the sandbox. It reads the output through pipes and watches the clock.</li>
+        <li><b>A tiny init</b> is process 1 inside the sandbox. It sets up the namespaces and the jail. Process 1 ignores most signals, even the CPU limit’s, so your program must not be it.</li>
+        <li><b>Your program</b> gets its limits, gives up root, and only then starts running your code.</li>
+      </ol>
+    </div>
+    <div class="win">
+      <h3 class="cap active">What Linux gives us</h3>
+      <div class="scroll"><table>
+        <tr><th><code>fork</code> <code>exec</code> <code>wait4</code></th><td>Start the program and collect what it used</td></tr>
+        <tr><th>Pipes</th><td>Carry the output, so it can be counted and cut off</td></tr>
+        <tr><th><code>setrlimit</code></th><td>Limits CPU time, memory and processes</td></tr>
+        <tr><th>Wall clock</th><td>Stops a program that only sleeps</td></tr>
+        <tr><th>Namespaces</th><td>Give it its own process list and no usable network</td></tr>
+        <tr><th><code>chroot</code></th><td>Makes the jail look like the whole disk</td></tr>
+        <tr><th>Normal user</th><td>Needed because root can escape a <code>chroot</code></td></tr>
+      </table></div>
+    </div>
+  </div>
+</section>
+
+<section id="results" aria-labelledby="results-h">
+  <h2 id="results-h">60 runs, with and without the sandbox</h2>
+  <p class="intro">Each test ran five times in each mode, every time in a freshly started virtual machine on our laptop. With the sandbox, all 30 runs were contained.</p>
+  <div class="win">
+    <h3 class="cap">Seconds until each program ended <span class="legend"><i class="k on"></i>With <i class="k offk"></i>Without</span></h3>
+    <div class="bars" id="bars"></div>
+  </div>
+  <p class="note">Medians, measured on 25 December 2026. We ended runs that were still going at 30 seconds. Limits: 2 s CPU, 5 s real time, 256 MB memory, 32 processes, 64 KB output. <a href="https://github.com/mabdullah-ismail/codeos/tree/main/results">See the raw data</a>.</p>
+</section>
+
+<section id="laptop" aria-labelledby="laptop-h">
+  <h2 id="laptop-h">It runs on a real laptop</h2>
+  <div class="split photo">
+    <figure class="win">
+      <div class="cap active">HP EliteBook 840 G5</div>
+      <img src="assets/real-laptop.jpg" width="1120" height="630" loading="lazy" alt="Photo of CodeOS on the laptop screen, running a program that reads a number and a name">
+      <figcaption class="status">Taken before the live graphs were added</figcaption>
+    </figure>
+    <div>
+      <p>The final version was started from the USB stick on this laptop on 31 December 2026. All six tests were contained.</p>
+      <h3>What it can’t do</h3>
+      <ul>
+        <li>It is a learning project. Don’t rely on it to run dangerous software.</li>
+        <li>CPU and memory limits count per process, not for the whole program.</li>
+        <li>A program can still fill the data partition while it runs.</li>
+        <li>No Wi-Fi, and no old BIOS-only PCs. We tested one laptop model.</li>
+      </ul>
+      <p><a href="https://github.com/mabdullah-ismail/codeos/blob/main/docs/bugs-found.md">Read about the three bugs we found</a></p>
+    </div>
+  </div>
+</section>
+
+<section id="slides" aria-labelledby="slides-h">
+  <h2 id="slides-h">The presentation</h2>
+  <p class="intro">The slides we present in class. Use the buttons or the arrow keys.</p>
+  <div class="win deck" id="deck" tabindex="0" role="group" aria-label="Slides">
+    <div class="cap active">codeos-slides</div>
+    <img id="slide" width="1467" height="825" loading="lazy" alt="">
+    <div class="deckbar">
+      <button type="button" id="prev">Back</button>
+      <span id="page" aria-live="polite"></span>
+      <button type="button" id="next">Next</button>
+      <span class="gap"></span>
+      <button type="button" id="full">Full screen</button>
+      <a href="https://github.com/mabdullah-ismail/codeos/blob/main/report/codeos-slides.pdf">PDF</a>
+    </div>
+  </div>
+</section>
+
+<section id="get" aria-labelledby="get-h">
+  <h2 id="get-h">Get CodeOS</h2>
+  <p class="intro">You build the image yourself on a 64-bit Linux PC with KVM and about 12 GB of free space. The first build took about 80 minutes on our laptop.</p>
+  <div class="win">
+    <div class="tabs" role="tablist" aria-label="How to run it">
+      <button role="tab" type="button" id="t-vm" aria-controls="p-vm" aria-selected="true">In a virtual machine</button>
+      <button role="tab" type="button" id="t-usb" aria-controls="p-usb" aria-selected="false" tabindex="-1">On a USB stick</button>
+    </div>
+    <div class="panel" role="tabpanel" id="p-vm" aria-labelledby="t-vm">
+      <h3>Install the tools</h3>
+      <div class="cmd"><pre>sudo apt install build-essential git curl wget rsync file bc cpio unzip libssl-dev libelf-dev docker.io qemu-system-x86 ovmf
+sudo usermod -aG docker,kvm $USER</pre></div>
+      <p>Log out and in again, so you can use Docker and KVM.</p>
+      <h3>Build the image</h3>
+      <div class="cmd"><pre>git clone https://github.com/mabdullah-ismail/codeos.git
+cd codeos
+scripts/build.sh</pre></div>
+      <h3>Start it</h3>
+      <div class="cmd"><pre>scripts/run-vm.sh</pre></div>
+      <p>Changes made in the virtual machine are thrown away when it closes.</p>
+    </div>
+    <div class="panel" role="tabpanel" id="p-usb" aria-labelledby="t-usb" hidden>
+      <p class="warn"><b>This erases the whole stick.</b> The wrong name erases that disk instead, so check the name and size first.</p>
+      <h3>Build the image, then find your stick</h3>
+      <div class="cmd"><pre>lsblk -o NAME,SIZE,MODEL,TRAN,MOUNTPOINTS</pre></div>
+      <h3>Unmount it, then write the image</h3>
+      <p>Replace <code>sdX</code> with your USB stick.</p>
+      <div class="cmd"><pre>sudo dd if=$HOME/codeos-build/output/images/codeos.img of=/dev/sdX bs=4M oflag=direct conv=fsync status=progress</pre></div>
+      <h3>Start the PC from it</h3>
+      <p>Turn Secure Boot off, because our bootloader is not signed, and choose the stick in the boot menu. The PC must support UEFI.</p>
+    </div>
+  </div>
+</section>
+
+<section id="team" aria-labelledby="team-h">
+  <h2 id="team-h">The team</h2>
+  <p class="intro">An Operating Systems Lab project. Each of us presents one area.</p>
+  <div class="win"><div class="scroll"><table class="team">
+    <tr><th><a href="https://github.com/mabdullah-ismail">Muhammad Abdullah Ismail</a></th><td><code>codeos-run</code> and integration. Team lead</td></tr>
+    <tr><th><a href="https://github.com/SufianZahid">Muhammad Sufian Zahid</a></th><td>Buildroot system, boot and USB image</td></tr>
+    <tr><th><a href="https://github.com/mahira-ali-15">Mahira Ali</a></th><td>The six tests</td></tr>
+    <tr><th><a href="https://github.com/kinzachoudhry8">Kinza Choudhry</a></th><td>Results, documents and slides</td></tr>
+  </table></div></div>
+  <p class="actions">
+    <a class="btn" href="https://github.com/mabdullah-ismail/codeos/blob/main/report/codeos-report.pdf">Read the report</a>
+  </p>
+</section>
+</main>
+
+<footer>CodeOS, 2026. MIT licence. Built with Buildroot, Debian, GCC and Qt.</footer>
+
+<div class="off-screen" id="offscreen" role="dialog" aria-modal="true" aria-label="CodeOS is off" hidden>
+  <p>It is now safe to remove<br>your USB stick.</p>
+  <button type="button" id="boot">Start CodeOS</button>
+</div>
+
+<script src="sources.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
