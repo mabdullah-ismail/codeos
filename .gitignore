@@ -1,0 +1,29 @@
+# Secrets
+.env
+.env.*
+*.key
+*.pem
+
+# Large or generated files
+build/
+rootfs/
+*.img
+*.iso
+*.qcow2
+*.tar
+*.tar.*
+
+# Compiled code
+*.o
+*.a
+*.out
+
+# Built program
+src/codeos-run
+
+# Editor and system files
+.vscode/
+.idea/
+*.swp
+*~
+.DS_Store
