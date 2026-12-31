@@ -1,0 +1,16 @@
+# Namespaces used by codeos-run
+CONFIG_NAMESPACES=y
+CONFIG_UTS_NS=y
+CONFIG_IPC_NS=y
+CONFIG_PID_NS=y
+CONFIG_NET_NS=y
+# Real PCs: USB keyboards, touchpads and newer USB drives
+CONFIG_HID=y
+CONFIG_HID_GENERIC=y
+CONFIG_USB_HID=y
+CONFIG_USB_UAS=y
+CONFIG_HID_MULTITOUCH=y
+# FAT, for the export partition that other computers can open
+CONFIG_VFAT_FS=y
+CONFIG_NLS_CODEPAGE_437=y
+CONFIG_NLS_ISO8859_1=y
